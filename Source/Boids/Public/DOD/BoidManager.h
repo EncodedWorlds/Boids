@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BoidSettings.h"
 #include "DOD/BoidData.h"
 #include "DOD/BoidSpatialGrid.h"
 #include "BoidManager.generated.h"
@@ -27,12 +28,6 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Boids|Simulation", meta = (ClampMin = "0.0"))
 	int32 InitialCapacity = 1000;
 	
-	UPROPERTY(EditAnywhere, Category = "Boids|Simulation", meta = (ClampMin = "0.0"))
-	float MaxSpeed = 700.f;
-	
-	UPROPERTY(EditAnywhere, Category = "Boids|Simulation", meta = (ClampMin = "0.0"))
-	float MinSpeed = 100.f;
-	
 	UPROPERTY(EditAnywhere, Category = "Boids|Spatial Grid", meta = (ClampMin = "1.0", UIMin = "1.0"))
 	float SpatialCellSize = 500.0f;
 	
@@ -55,8 +50,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Boids|Simulation")
 	int32 GetBoidCount() const;
 	
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Boids|Simulation")
+	FBoidSettings BoidSettings;
+
 private:
 	FBoidData BoidData;
+	TArray<int32> Flockmates;
+	
+	void CalculateSteeringForces();
 	
 	TArray<FTransform> InstanceTransforms;
 	

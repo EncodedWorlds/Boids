@@ -3,6 +3,8 @@
 #include "DOD/BoidManager.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "DrawDebugHelpers.h"
+#include "DOD/BoidFlocking.h"
+#include "DOD/FlockingAccumulator.h"
 
 
 ABoidManager::ABoidManager()
@@ -36,10 +38,6 @@ void ABoidManager::Tick(float DeltaTime)
 	
 	if (BoidData.Num() == 0) return;
 	
-	RebuildSpatialGrid();
-	DrawSpatialGrid();
-	// TestSpatialQuery();	// Tests Boid neighbor Query system in spatial grid.
-	
 	UpdateSimulation(DeltaTime);
 	UpdateRendering();
 	
@@ -47,7 +45,7 @@ void ABoidManager::Tick(float DeltaTime)
 
 int32 ABoidManager::AddBoid(const FVector& Position, const FVector& Velocity)
 {
-	const FVector InitialVelocity = Velocity.GetClampedToMaxSize(MaxSpeed);
+	const FVector InitialVelocity = Velocity.GetClampedToMaxSize(BoidSettings.MaxSpeed);
 	
 	const int32 Index = BoidData.Add(Position, InitialVelocity);
 	
@@ -87,8 +85,28 @@ int32 ABoidManager::GetBoidCount() const
 	return BoidData.Num();
 }
 
+void ABoidManager::CalculateSteeringForces()
+{
+	for (int32 i = 0; i < BoidData.Num(); ++i)
+	{
+		const FFlockingAccumulator FlockingForces = BoidFlocking::AccumulateFlocking(i,	BoidData, Flockmates, SpatialGrid, BoidSettings);
+		
+		// TODO: Calculate separation steering.
+		// TODO: Calculate alignment steering.
+		// TODO: Calculate cohesion steering.
+		// TODO: Calculate final steering force.
+	
+	}
+}
+
 void ABoidManager::UpdateSimulation(float DeltaTime)
 {
+	RebuildSpatialGrid();
+	DrawSpatialGrid();
+	// TestSpatialQuery();	// Tests Boid neighbor Query system in spatial grid.
+	
+	CalculateSteeringForces();
+	
 	UpdateMovement(DeltaTime);
 }
 
@@ -103,7 +121,7 @@ void ABoidManager::UpdateMovement(float DeltaTime)
 		const FVector& SteeringForce = BoidData.SteeringForces[Index];
 		
 		Velocity += SteeringForce * DeltaTime;
-		Velocity = Velocity.GetClampedToMaxSize(MaxSpeed);
+		Velocity = Velocity.GetClampedToMaxSize(BoidSettings.MaxSpeed);
 		
 		Position += Velocity * DeltaTime;
 	}

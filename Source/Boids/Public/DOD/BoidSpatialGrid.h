@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 
 
-class FBoidSpatialGrid
+struct FBoidSpatialGrid
 {
 public:
 	explicit FBoidSpatialGrid(float InCellSize = 500.0f);

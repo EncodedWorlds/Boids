@@ -9,6 +9,8 @@ struct FBoidData
 	TArray<FVector> Velocities;
 	TArray<FVector> SteeringForces;
 	
+	// TODO: Add Forward Vector.
+	
 	int32 Num() const
 	{
 		return Positions.Num();
